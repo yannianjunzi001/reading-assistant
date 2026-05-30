@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f39c12"/>
+      <stop offset="100%" style="stop-color:#e67e22"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圆角方块 -->
+  <rect x="4" y="4" width="120" height="120" rx="24" ry="24" fill="url(#bg)"/>
+  <!-- 书本 -->
+  <g transform="translate(64,58)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 左页 -->
+    <path d="M0,-24 C-8,-24 -20,-20 -24,-14 L-24,20 C-20,14 -8,12 0,12 Z" fill="rgba(255,255,255,0.15)"/>
+    <!-- 右页 -->
+    <path d="M0,-24 C8,-24 20,-20 24,-14 L24,20 C20,14 8,12 0,12 Z" fill="rgba(255,255,255,0.15)"/>
+    <!-- 书脊 -->
+    <line x1="0" y1="-24" x2="0" y2="12"/>
+    <!-- 左页横线 -->
+    <line x1="-18" y1="-8" x2="-6" y2="-8" opacity="0.6"/>
+    <line x1="-18" y1="-2" x2="-6" y2="-2" opacity="0.6"/>
+    <line x1="-18" y1="4" x2="-10" y2="4" opacity="0.6"/>
+    <!-- 右页横线 -->
+    <line x1="6" y1="-8" x2="18" y2="-8" opacity="0.6"/>
+    <line x1="6" y1="-2" x2="18" y2="-2" opacity="0.6"/>
+    <line x1="6" y1="4" x2="14" y2="4" opacity="0.6"/>
+  </g>
+  <!-- 铅笔 -->
+  <g transform="translate(92,88) rotate(-45)" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round">
+    <line x1="0" y1="0" x2="0" y2="-20"/>
+    <polygon points="0,-20 -3,-14 3,-14" fill="#fff" stroke="none"/>
+    <line x1="-3" y1="0" x2="3" y2="0" stroke-width="4"/>
+  </g>
+</svg>

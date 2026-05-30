@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>读书笔记</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #fafaf8;
+    color: #2c2c2c;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 48px; }
+  .header h1 { font-size: 28px; font-weight: 600; letter-spacing: 1px; }
+  .header p { color: #999; font-size: 14px; margin-top: 6px; }
+
+  /* Section */
+  .section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    border: 1px solid #f0f0ee;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Form */
+  textarea, input[type="text"], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e8e8e4;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fafaf8;
+    color: #2c2c2c;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: #e67e22;
+    background: #fff;
+  }
+  textarea { resize: vertical; min-height: 100px; }
+  .form-row { margin-bottom: 14px; }
+  .form-inline { display: flex; gap: 12px; }
+  .form-inline > * { flex: 1; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .btn-primary {
+    background: #e67e22;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #d35400; }
+  .btn-secondary {
+    background: #f0f0ee;
+    color: #555;
+  }
+  .btn-secondary:hover { background: #e4e4e0; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn.active { background: #e67e22; color: #fff; }
+  .btn-ghost {
+    background: transparent;
+    color: #999;
+    padding: 4px 8px;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .btn-ghost:hover { color: #e74c3c; }
+
+  /* Notes list */
+  .notes-filter { margin-bottom: 18px; }
+  .note-card {
+    padding: 16px;
+    border: 1px solid #f0f0ee;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    position: relative;
+    transition: box-shadow 0.2s;
+  }
+  .note-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .note-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .tag-date { background: #f5f5f3; color: #888; }
+  .tag-book { background: #fef3e2; color: #e67e22; }
+  .tag-type { background: #e8f5e9; color: #4caf50; }
+  .note-content { font-size: 14px; color: #444; white-space: pre-wrap; word-break: break-word; }
+  .note-delete {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .note-card:hover .note-delete { opacity: 1; }
+  .notes-count { text-align: center; color: #bbb; font-size: 13px; margin-top: 12px; }
+
+  /* Export */
+  .export-result {
+    background: #fafaf8;
+    border: 1px solid #e8e8e4;
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 14px;
+    display: none;
+    position: relative;
+  }
+  .copy-btn {
+    position: sticky;
+    top: 0;
+    float: right;
+  }
+
+  /* Summary display */
+  .summary-card {
+    background: #fefcf9;
+    border: 1px solid #f5ede0;
+    border-radius: 8px;
+    padding: 20px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.8;
+    display: none;
+  }
+  .summary-time { font-size: 12px; color: #bbb; margin-top: 10px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #333;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #4caf50; }
+  .toast.error { background: #e74c3c; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 30px;
+    color: #ccc;
+    font-size: 14px;
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 8px; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 20px 14px 60px; }
+    .section { padding: 20px; }
+    .form-inline { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>📖 读书笔记</h1>
+    <p>记录阅读，沉淀思考</p>
+  </div>
+
+  <!-- 添加笔记 -->
+  <div class="section">
+    <div class="section-title">✏️ 添加笔记</div>
+    <div class="form-row">
+      <textarea id="noteContent" placeholder="输入读书笔记...&#10;&#10;格式建议：《书名》内容..."></textarea>
+    </div>
+    <div class="form-row form-inline">
+      <input type="text" id="bookName" placeholder="书名（可选，也可在内容中用《》标注）">
+      <select id="noteType">
+        <option value="摘抄">摘抄</option>
+        <option value="感悟">感悟</option>
+        <option value="摘要">摘要</option>
+      </select>
+    </div>
+    <div class="form-row" style="text-align:right;">
+      <button class="btn btn-primary" onclick="addNote()">保存笔记</button>
+    </div>
+  </div>
+
+  <!-- 笔记列表 -->
+  <div class="section">
+    <div class="section-title">📋 笔记列表</div>
+    <div class="notes-filter btn-group">
+      <button class="btn btn-secondary btn-sm active" onclick="filterNotes(0, this)">全部</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterNotes(1, this)">今天</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterNotes(3, this)">3天</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterNotes(7, this)">7天</button>
+      <button class="btn btn-secondary btn-sm" onclick="filterNotes(30, this)">30天</button>
+    </div>
+    <div id="notesList"></div>
+    <div class="notes-count" id="notesCount"></div>
+  </div>
+
+  <!-- 导出 & 总结 -->
+  <div class="section">
+    <div class="section-title">📊 导出笔记 & 保存总结</div>
+    <p style="font-size:13px;color:#999;margin-bottom:14px;">
+      导出笔记 → 复制给本地 Claude → 将总结粘贴回来保存
+    </p>
+    <div class="form-inline" style="margin-bottom:14px;">
+      <select id="exportDays">
+        <option value="1">最近 1 天</option>
+        <option value="3" selected>最近 3 天</option>
+        <option value="7">最近 7 天</option>
+        <option value="30">最近 30 天</option>
+        <option value="365">全部</option>
+      </select>
+      <button class="btn btn-secondary" onclick="exportNotes()">导出笔记</button>
+    </div>
+    <div class="export-result" id="exportResult">
+      <button class="btn btn-primary btn-sm copy-btn" onclick="copyExport()">复制</button>
+      <pre id="exportText" style="margin:0;font-family:inherit;"></pre>
+    </div>
+    <div class="form-row" style="margin-top:18px;">
+      <textarea id="summaryContent" placeholder="将 Claude 生成的总结粘贴到这里..." style="min-height:140px;"></textarea>
+    </div>
+    <div class="form-row" style="text-align:right;">
+      <button class="btn btn-primary" onclick="saveSummary()">保存总结</button>
+    </div>
+  </div>
+
+  <!-- 最新总结 -->
+  <div class="section">
+    <div class="section-title">💡 最新总结</div>
+    <div class="summary-card" id="summaryCard"></div>
+    <div class="empty" id="summaryEmpty">
+      <div class="empty-icon">📝</div>
+      <div>暂无总结</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 2000);
+}
+
+async function api(path, opts = {}) {
+  const resp = await fetch(API + path, {
+    headers: {'Content-Type': 'application/json'},
+    ...opts,
+  });
+  const data = await resp.json();
+  if (!resp.ok) throw new Error(data.error || '请求失败');
+  return data;
+}
+
+// ---- Notes ----
+
+async function loadNotes(days) {
+  const url = days ? `/api/notes?days=${days}` : '/api/notes';
+  const notes = await api(url);
+  const list = document.getElementById('notesList');
+  const count = document.getElementById('notesCount');
+
+  if (notes.length === 0) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div>暂无笔记</div></div>';
+    count.textContent = '';
+    return;
+  }
+
+  list.innerHTML = notes.map(n => `
+    <div class="note-card">
+      <button class="btn btn-ghost note-delete" onclick="deleteNote(${n.id})" title="删除">×</button>
+      <div class="note-meta">
+        <span class="tag tag-date">${n.created_at.slice(0, 10)}</span>
+        ${n.book_name ? `<span class="tag tag-book">《${esc(n.book_name)}》</span>` : ''}
+        <span class="tag tag-type">${esc(n.note_type)}</span>
+      </div>
+      <div class="note-content">${esc(n.content)}</div>
+    </div>
+  `).join('');
+  count.textContent = `共 ${notes.length} 条笔记`;
+}
+
+function filterNotes(days, btn) {
+  document.querySelectorAll('.notes-filter .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadNotes(days || undefined);
+}
+
+async function addNote() {
+  const content = document.getElementById('noteContent').value.trim();
+  if (!content) { toast('请输入笔记内容', 'error'); return; }
+  try {
+    await api('/api/notes', {
+      method: 'POST',
+      body: JSON.stringify({
+        content,
+        book_name: document.getElementById('bookName').value.trim(),
+        note_type: document.getElementById('noteType').value,
+      }),
+    });
+    document.getElementById('noteContent').value = '';
+    document.getElementById('bookName').value = '';
+    toast('笔记已保存');
+    loadNotes();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function deleteNote(id) {
+  if (!confirm('确定删除这条笔记？')) return;
+  try {
+    await api(`/api/notes/${id}`, {method: 'DELETE'});
+    toast('笔记已删除');
+    loadNotes();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+// ---- Export ----
+
+async function exportNotes() {
+  const days = parseInt(document.getElementById('exportDays').value);
+  try {
+    const data = await api('/api/notes/export', {
+      method: 'POST',
+      body: JSON.stringify({days}),
+    });
+    document.getElementById('exportText').textContent = data.text;
+    document.getElementById('exportResult').style.display = 'block';
+    toast(`已导出 ${data.count} 条笔记`);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+function copyExport() {
+  const text = document.getElementById('exportText').textContent;
+  navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板'));
+}
+
+// ---- Summary ----
+
+async function saveSummary() {
+  const content = document.getElementById('summaryContent').value.trim();
+  if (!content) { toast('请粘贴总结内容', 'error'); return; }
+  const days = parseInt(document.getElementById('exportDays').value);
+  try {
+    await api('/api/summaries', {
+      method: 'POST',
+      body: JSON.stringify({content, days}),
+    });
+    document.getElementById('summaryContent').value = '';
+    toast('总结已保存');
+    loadSummary();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+async function loadSummary() {
+  try {
+    const s = await api('/api/summaries/latest');
+    document.getElementById('summaryCard').textContent = s.content;
+    document.getElementById('summaryCard').style.display = 'block';
+    document.getElementById('summaryEmpty').style.display = 'none';
+  } catch {
+    document.getElementById('summaryCard').style.display = 'none';
+    document.getElementById('summaryEmpty').style.display = 'block';
+  }
+}
+
+// ---- Utils ----
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ---- Init ----
+loadNotes();
+loadSummary();
+</script>
+</body>
+</html>
